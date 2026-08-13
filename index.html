@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nightmare Music</title>
+<meta name="description" content="Nightmare Music — search, release and listen to songs." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#050505;
+    --header-grad: linear-gradient(180deg,#0d0d0d 0%,#000 60%,#0a0a0a 100%);
+    --blood:#7a0000;
+    --blood-deep:#4a0000;
+    --bone:#f3ece4;
+    --ash:#b9b2ab;
+    --line:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"EB Garamond",Garamond,"Times New Roman",serif;
+    background:var(--blood);
+    color:var(--bone);
+    min-height:100vh;
+  }
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:var(--header-grad);
+    border-bottom:1px solid #000;
+    display:flex;align-items:center;gap:14px;
+    padding:10px 14px;
+    box-shadow:0 6px 24px rgba(0,0,0,.6);
+  }
+  .brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex:0 0 auto}
+  .brand img{width:34px;height:auto;display:block;filter:drop-shadow(0 0 10px rgba(255,180,60,.45))}
+  .brand span{font-size:26px;letter-spacing:.5px;color:var(--bone)}
+  nav{margin-left:auto;display:flex;align-items:center;gap:16px}
+  nav a{color:var(--ash);text-decoration:none;font-size:20px;cursor:pointer}
+  nav a:hover{color:#fff}
+  nav a.join{color:var(--bone);font-size:24px}
+  .avatar-btn{width:34px;height:34px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#1a1a1a;cursor:pointer}
+  .avatar-btn img{width:100%;height:100%;object-fit:cover}
+  main{padding:16px 14px 60px;max-width:900px;margin:0 auto}
+  h1,h2,h3{font-weight:500;margin:0 0 12px}
+  h1{font-size:30px}
+  .muted{color:#e2c9c9;opacity:.75}
+  .searchwrap{display:none;margin:0 0 18px}
+  .searchwrap.open{display:block}
+  input,select{
+    width:100%;padding:10px 12px;font-family:inherit;font-size:18px;
+    background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--bone);
+    border-radius:6px;outline:none;
+  }
+  input::placeholder{color:#c9b6b6;opacity:.7}
+  input:focus{border-color:rgba(255,255,255,.4)}
+  .btn{
+    display:inline-block;padding:9px 18px;font-family:inherit;font-size:18px;
+    background:#0b0b0b;color:var(--bone);border:1px solid var(--line);
+    border-radius:6px;cursor:pointer;
+  }
+  .btn:hover{background:#161616}
+  .btn.ghost{background:transparent}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .card{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+  .card .cover{width:100%;aspect-ratio:1/1;object-fit:cover;background:#111;display:block}
+  .card .meta{padding:8px 10px}
+  .card .t{font-size:19px}
+  .card .s{font-size:15px;color:#e6cccc;opacity:.8}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+  .modal.open{display:flex}
+  .box{width:100%;max-width:420px;background:#0a0a0a;border:1px solid var(--line);border-radius:12px;padding:18px}
+  .box h2{font-size:24px}
+  .field{margin:10px 0}
+  .field label{display:block;font-size:16px;color:var(--ash);margin-bottom:4px}
+  .err{color:#ff9a9a;font-size:16px;min-height:20px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .tabs{display:flex;gap:14px;margin-bottom:8px}
+  .tabs button{background:none;border:none;color:var(--ash);font-family:inherit;font-size:19px;cursor:pointer;padding:0}
+  .tabs button.active{color:#fff;text-decoration:underline}
+  .profile-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+  .pfp{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#111;border:1px solid var(--line)}
+  a.link{color:#ffd7d7;cursor:pointer;text-decoration:underline}
+  audio{width:100%;margin-top:12px}
+  .song-cover{width:100%;max-width:320px;border-radius:10px;display:block;margin-bottom:14px;background:#111}
+  .filebtn{display:block;padding:10px;border:1px dashed var(--line);border-radius:6px;font-size:17px;color:var(--ash);cursor:pointer;text-align:center}
+  input[type=file]{display:none}
+  .empty{padding:40px 0;color:#e8caca;opacity:.8;font-size:19px}
+  footer{padding:20px;text-align:center;color:#e0bcbc;opacity:.5;font-size:15px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" onclick="go({name:'home'})">
+    <img src="https://i.ibb.co/1f9Xz4hv/file-00000000b4ec81f49e7a297ba93195a8.png" alt="Candle" />
+    <span>Nightmare Music</span>
+  </div>
+  <nav>
+    <a onclick="toggleSearch()">search</a>
+    <a onclick="onRelease()">Release</a>
+    <a id="joinLink" class="join" onclick="openAuth()">Join</a>
+    <div id="avatarBtn" class="avatar-btn" style="display:none" onclick="go({name:'profile',user:state.user})">
+      <img id="avatarImg" alt="Profile" />
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="searchwrap" id="searchWrap">
+    <input id="searchInput" placeholder="Search songs or artists..." oninput="render()" />
+  </div>
+  <div id="view"></div>
+</main>
+
+<footer>Nightmare Music</footer>
+
+<!-- Auth modal -->
+<div class="modal" id="authModal" onclick="if(event.target===this)close('authModal')">
+  <div class="box">
+    <div class="tabs">
+      <button id="tabLogin" class="active" onclick="setTab('login')">Login</button>
+      <button id="tabSignup" onclick="setTab('signup')">Sign up</button>
+    </div>
+    <div class="field"><label>Username</label><input id="authUser" autocomplete="off" /></div>
+    <div class="field"><label>Password</label><input id="authPass" type="password" /></div>
+    <div class="err" id="authErr"></div>
+    <div class="row">
+      <button class="btn" onclick="submitAuth()">Continue</button>
+      <button class="btn ghost" onclick="close('authModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Purchase code modal -->
+<div class="modal" id="codeModal" onclick="if(event.target===this)close('codeModal')">
+  <div class="box">
+    <h2>Purchase Code</h2>
+    <div class="field"><input id="codeInput" placeholder="Enter purchase code" /></div>
+    <div class="err" id="codeErr"></div>
+    <div class="row">
+      <button class="btn" onclick="submitCode()">Enter</button>
+      <button class="btn ghost" onclick="close('codeModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- storage layer (swap for a real database later) ---------- */
+const PURCHASE_CODE = "mmm7966";
+const DB = {
+  users(){ return JSON.parse(localStorage.getItem("nm_users")||"{}"); },
+  saveUsers(u){ localStorage.setItem("nm_users", JSON.stringify(u)); },
+  songs(){ return JSON.parse(localStorage.getItem("nm_songs")||"[]"); },
+  saveSongs(s){ localStorage.setItem("nm_songs", JSON.stringify(s)); }
+};
+const state = {
+  user: localStorage.getItem("nm_session") || null,
+  route: {name:"home"},
+  tab: "login"
+};
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+function close(id){ $(id).classList.remove("open"); }
+function open(id){ $(id).classList.add("open"); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fileToDataURL(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); }); }
+
+function toggleSearch(){
+  const w = $("searchWrap");
+  w.classList.toggle("open");
+  if(w.classList.contains("open")) $("searchInput").focus();
+  else { $("searchInput").value=""; }
+  go({name:"home"});
+}
+
+/* ---------- auth ---------- */
+function setTab(t){
+  state.tab = t;
+  $("tabLogin").classList.toggle("active", t==="login");
+  $("tabSignup").classList.toggle("active", t==="signup");
+  $("authErr").textContent = "";
+}
+function openAuth(){
+  if(state.user){ logout(); return; }
+  $("authUser").value=""; $("authPass").value=""; $("authErr").textContent="";
+  setTab("login"); open("authModal");
+}
+function submitAuth(){
+  const u = $("authUser").value.trim();
+  const p = $("authPass").value;
+  const err = $("authErr");
+  if(!u || !p){ err.textContent = "Please fill both fields."; return; }
+  const users = DB.users();
+  const key = u.toLowerCase();
+  if(state.tab==="signup"){
+    if(users[key]){ err.textContent = "This username already exists. Choose another one."; return; }
+    users[key] = { username:u, password:p, avatar:null };
+    DB.saveUsers(users);
+  } else {
+    if(!users[key]){ err.textContent = "User not found. Sign up first."; return; }
+    if(users[key].password !== p){ err.textContent = "Wrong password."; return; }
+  }
+  state.user = key;
+  localStorage.setItem("nm_session", key);
+  close("authModal");
+  syncHeader(); go({name:"profile", user:key});
+}
+function logout(){
+  state.user = null;
+  localStorage.removeItem("nm_session");
+  syncHeader(); go({name:"home"});
+}
+function syncHeader(){
+  const users = DB.users();
+  if(state.user && users[state.user]){
+    $("joinLink").textContent = "Logout";
+    $("avatarBtn").style.display = "block";
+    $("avatarImg").src = users[state.user].avatar || "https://i.ibb.co/1f9Xz4hv/file-00000000b4ec81f49e7a297ba93195a8.png";
+  } else {
+    $("joinLink").textContent = "Join";
+    $("avatarBtn").style.display = "none";
+  }
+}
+
+/* ---------- release flow ---------- */
+function onRelease(){
+  if(!state.user){ openAuth(); $("authErr").textContent = "Login first to release a song."; return; }
+  $("codeInput").value=""; $("codeErr").textContent=""; open("codeModal");
+}
+function submitCode(){
+  if($("codeInput").value.trim() !== PURCHASE_CODE){ $("codeErr").textContent = "Wrong purchase code."; return; }
+  close("codeModal"); go({name:"upload"});
+}
+
+/* ---------- routing ---------- */
+function go(route){ state.route = route; window.scrollTo(0,0); render(); }
+
+function render(){
+  syncHeader();
+  const v = $("view");
+  const r = state.route;
+  const q = $("searchInput").value.trim().toLowerCase();
+  const songs = DB.songs();
+  const users = DB.users();
+
+  if(q){
+    const found = songs.filter(s => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q));
+    v.innerHTML = `<h1>Search results</h1>` + (found.length ? grid(found) : `<div class="empty">Nothing found.</div>`);
+    return;
+  }
+
+  if(r.name==="home"){
+    v.innerHTML = `<h1>Latest Updates</h1>` +
+      (songs.length ? grid([...songs].reverse()) : `<div class="empty">No songs released yet.</div>`);
+  }
+
+  else if(r.name==="profile"){
+    const u = users[r.user];
+    if(!u){ v.innerHTML = `<div class="empty">User not found.</div>`; return; }
+    const mine = state.user === r.user;
+    const mySongs = songs.filter(s => s.artistKey === r.user).reverse();
+    v.innerHTML = `
+      <div class="profile-head">
+        <img class="pfp" src="${u.avatar || 'https://i.ibb.co/1f9Xz4hv/file-00000000b4ec81f49e7a297ba93195a8.png'}" alt="${esc(u.username)}" />
+        <div>
+          <h1 style="margin:0">${esc(u.username)}</h1>
+          <div class="muted">${mySongs.length} release${mySongs.length===1?'':'s'}</div>
+          ${mine?`<div class="row"><label class="filebtn" for="pfpInput">Change profile picture</label>
+          <input type="file" id="pfpInput" accept="image/*" /></div>`:''}
+        </div>
+      </div>
+      ${mySongs.length ? grid(mySongs) : `<div class="empty">This profile is empty.</div>`}
+    `;
+    if(mine){
+      $("pfpInput").onchange = async e => {
+        const f = e.target.files[0]; if(!f) return;
+        const data = await fileToDataURL(f);
+        const us = DB.users(); us[r.user].avatar = data; DB.saveUsers(us);
+        render();
+      };
+    }
+  }
+
+  else if(r.name==="upload"){
+    v.innerHTML = `
+      <h1>Release a new song</h1>
+      <div class="field"><label>Song title</label><input id="upTitle" /></div>
+      <div class="field"><label>Release date</label><input id="upDate" type="date" /></div>
+      <div class="field"><label>Song cover</label><label class="filebtn" for="upCover">Choose cover image</label><input type="file" id="upCover" accept="image/*" /><div class="muted" id="coverName"></div></div>
+      <div class="field"><label>Audio file</label><label class="filebtn" for="upAudio">Choose audio file</label><input type="file" id="upAudio" accept="audio/*" /><div class="muted" id="audioName"></div></div>
+      <div class="err" id="upErr"></div>
+      <div class="row"><button class="btn" onclick="publish()">Publish</button>
+      <button class="btn ghost" onclick="go({name:'home'})">Cancel</button></div>
+    `;
+    $("upDate").valueAsDate = new Date();
+    $("upCover").onchange = e => $("coverName").textContent = e.target.files[0]?.name || "";
+    $("upAudio").onchange = e => $("audioName").textContent = e.target.files[0]?.name || "";
+  }
+
+  else if(r.name==="song"){
+    const s = songs.find(x => x.id === r.id);
+    if(!s){ v.innerHTML = `<div class="empty">Song not found.</div>`; return; }
+    v.innerHTML = `
+      <img class="song-cover" src="${s.cover||''}" alt="${esc(s.title)}" />
+      <h1>${esc(s.title)}</h1>
+      <p class="muted">By <a class="link" onclick="go({name:'profile',user:'${s.artistKey}'})">${esc(s.artist)}</a></p>
+      <p class="muted">Release date: ${esc(s.date||'-')}</p>
+      ${s.audio?`<audio controls src="${s.audio}"></audio>`:''}
+      <div class="row"><button class="btn ghost" onclick="go({name:'home'})">Back</button></div>
+    `;
+  }
+}
+
+function grid(list){
+  return `<div class="grid">` + list.map(s=>`
+    <div class="card" onclick="go({name:'song',id:'${s.id}'})">
+      <img class="cover" src="${s.cover||''}" alt="${esc(s.title)}" />
+      <div class="meta"><div class="t">${esc(s.title)}</div><div class="s">${esc(s.artist)}</div></div>
+    </div>`).join("") + `</div>`;
+}
+
+async function publish(){
+  const title = $("upTitle").value.trim();
+  const date = $("upDate").value;
+  const cover = $("upCover").files[0];
+  const audio = $("upAudio").files[0];
+  const err = $("upErr");
+  if(!state.user){ err.textContent = "You must be logged in."; return; }
+  if(!title || !audio){ err.textContent = "Song title and audio file are required."; return; }
+  err.textContent = "Publishing...";
+  try{
+    const song = {
+      id: "s" + Date.now(),
+      title, date,
+      artist: DB.users()[state.user].username,
+      artistKey: state.user,
+      cover: cover ? await fileToDataURL(cover) : "",
+      audio: await fileToDataURL(audio)
+    };
+    const songs = DB.songs(); songs.push(song); DB.saveSongs(songs);
+    go({name:"song", id: song.id});
+  }catch(e){
+    err.textContent = "Could not save the file (it may be too large for local storage).";
+  }
+}
+
+syncHeader();
+render();
+</script>
+</body>
+</html>
